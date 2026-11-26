@@ -1,0 +1,486 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google user profile and active business workspace pointer.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "activeBusinessId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "photoURL", "activeBusinessId", "createdAt", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Index of businesses a user belongs to so multi-business lists query without cross-doc get() in list rules.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "uid": { "type": "string" },
+        "businessName": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "editor", "viewer"] },
+        "inviteId": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "uid", "businessName", "role", "inviteId", "joinedAt", "updatedAt"]
+    },
+    "BusinessWorkspace": {
+      "title": "BusinessWorkspace",
+      "description": "Multi-user business workspace holding party ledgers, invoices, quotations, expenses, inventory, and settings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "operatorLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerId", "operatorLabel", "createdAt", "updatedAt"]
+    },
+    "BusinessMember": {
+      "title": "BusinessMember",
+      "description": "RBAC membership document inside a business workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "editor", "viewer"] },
+        "addedBy": { "type": "string" },
+        "inviteId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedBy", "inviteId", "createdAt", "updatedAt"]
+    },
+    "BusinessInvite": {
+      "title": "BusinessInvite",
+      "description": "Email invitation to join a business workspace with editor or viewer role.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "toEmail": { "type": "string" },
+        "role": { "type": "string", "enum": ["editor", "viewer"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "invitedBy": { "type": "string" },
+        "invitedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "businessName", "toEmail", "role", "status", "invitedBy", "invitedByName", "createdAt", "updatedAt"]
+    },
+    "LedgerDoc": {
+      "title": "LedgerDoc",
+      "description": "Date-wise party ledger metadata inside a business workspace (entries stored in subcollection).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "company": { "type": "string" },
+        "fromDate": { "type": "string" },
+        "toDate": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "openingRemark": { "type": "string" },
+        "showOpeningRow": { "type": "boolean" },
+        "showSpacerRow": { "type": "boolean" },
+        "numberFormat": { "type": "string", "enum": ["auto", "whole", "decimals"] },
+        "updatedBy": { "type": "string" },
+        "updatedByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "company",
+        "fromDate",
+        "toDate",
+        "openingBalance",
+        "openingRemark",
+        "showOpeningRow",
+        "showSpacerRow",
+        "numberFormat",
+        "updatedBy",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerEntryDoc": {
+      "title": "LedgerEntryDoc",
+      "description": "Individual transaction row in a ledger subcollection with optional bank, branch, currency, tax, and receipt attachment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "invNo": { "type": "string" },
+        "narration": { "type": "string" },
+        "debit": { "type": "string" },
+        "credit": { "type": "string" },
+        "remark": { "type": "string" },
+        "order": { "type": "number" },
+        "bankCode": { "type": "string" },
+        "branchDetail": { "type": "string" },
+        "currency": { "type": "string" },
+        "exchangeRate": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "expenseCategory": { "type": "string" },
+        "receiptImage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "invNo", "narration", "debit", "credit", "remark", "order", "createdAt", "updatedAt"]
+    },
+    "SavedStatementDoc": {
+      "title": "SavedStatementDoc",
+      "description": "Snapshot summary of a saved accounting statement inside a business workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "savedAt": { "type": "number" },
+        "sourceLedgerId": { "type": "string" },
+        "company": { "type": "string" },
+        "fromDate": { "type": "string" },
+        "toDate": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "openingRemark": { "type": "string" },
+        "showOpeningRow": { "type": "boolean" },
+        "showSpacerRow": { "type": "boolean" },
+        "numberFormat": { "type": "string", "enum": ["auto", "whole", "decimals"] },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "closingBalance": { "type": "number" },
+        "entryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "savedAt",
+        "sourceLedgerId",
+        "company",
+        "fromDate",
+        "toDate",
+        "openingBalance",
+        "openingRemark",
+        "showOpeningRow",
+        "showSpacerRow",
+        "numberFormat",
+        "totalDebit",
+        "totalCredit",
+        "closingBalance",
+        "entryCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InvoiceDoc": {
+      "title": "InvoiceDoc",
+      "description": "Tax, Commercial, Proforma, Delivery Challan, Credit/Debit Note, Purchase Bill, or Recurring invoice belonging to a business workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "invoiceNo": { "type": "string" },
+        "kind": { "type": "string", "enum": ["tax", "commercial", "proforma", "challan", "credit_note", "debit_note", "purchase_bill", "recurring"] },
+        "partyName": { "type": "string" },
+        "date": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "currency": { "type": "string" },
+        "taxName": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["unpaid", "partial", "paid", "overdue", "cancelled"] },
+        "notes": { "type": "string" },
+        "lineItems": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "poNumber": { "type": "string" },
+        "deliveryTerms": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "postedLedgerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNo", "kind", "partyName", "date", "dueDate", "currency", "taxName", "taxRate", "status", "notes", "lineItems", "subtotal", "taxAmount", "total", "createdAt", "updatedAt"]
+    },
+    "QuotationDoc": {
+      "title": "QuotationDoc",
+      "description": "Sales quotation, cost estimate, tender bid, or job order quote belonging to a business workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "quoteNo": { "type": "string" },
+        "quoteKind": { "type": "string", "enum": ["quotation", "estimate", "tender", "work_order"] },
+        "partyName": { "type": "string" },
+        "date": { "type": "string" },
+        "validUntil": { "type": "string" },
+        "currency": { "type": "string" },
+        "taxName": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "approved", "rejected", "converted"] },
+        "convertedInvoiceId": { "type": "string" },
+        "notes": { "type": "string" },
+        "lineItems": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "deliveryTerms": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "quoteNo", "partyName", "date", "validUntil", "currency", "taxName", "taxRate", "status", "notes", "lineItems", "subtotal", "taxAmount", "total", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrderDoc": {
+      "title": "PurchaseOrderDoc",
+      "description": "Supplier purchase order tracking incoming goods, expected delivery dates, and conversion to Purchase Bill with inventory restock.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "poNo": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "supplierContact": { "type": "string" },
+        "orderDate": { "type": "string" },
+        "expectedDeliveryDate": { "type": "string" },
+        "receivedDate": { "type": "string" },
+        "warehouse": { "type": "string" },
+        "currency": { "type": "string" },
+        "taxName": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "ordered", "in_transit", "received", "billed", "cancelled"] },
+        "convertedBillId": { "type": "string" },
+        "notes": { "type": "string" },
+        "lineItems": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "deliveryTerms": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "poNo", "supplierName", "orderDate", "expectedDeliveryDate", "currency", "taxName", "taxRate", "status", "notes", "lineItems", "subtotal", "taxAmount", "total", "createdAt", "updatedAt"]
+    },
+    "ExpenseDoc": {
+      "title": "ExpenseDoc",
+      "description": "Categorized business expense with optional receipt thumbnail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "vendor": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "notes": { "type": "string" },
+        "receiptImage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "category", "vendor", "amount", "currency", "taxRate", "paymentMethod", "notes", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Inventory catalog product with SKU, stock level, and unit price.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sku": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unit": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sku", "name", "category", "stock", "minStock", "unit", "unitPrice", "currency", "createdAt", "updatedAt"]
+    },
+    "FinanceSettingsDoc": {
+      "title": "FinanceSettingsDoc",
+      "description": "Multi-currency exchange rates, VAT/GST/Sales Tax configuration, and monthly expense category budget limits for a business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "baseCurrency": { "type": "string" },
+        "exchangeRates": { "type": "object" },
+        "taxPresetId": { "type": "string" },
+        "taxName": { "type": "string" },
+        "taxRate": { "type": "number" },
+        "taxRegNo": { "type": "string" },
+        "categoryBudgets": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "baseCurrency", "exchangeRates", "taxPresetId", "taxName", "taxRate", "taxRegNo", "createdAt", "updatedAt"]
+    },
+    "RecurringRuleDoc": {
+      "title": "RecurringRuleDoc",
+      "description": "Recurring transaction schedule that automatically duplicates entries into a target party ledger on a daily, weekly, or monthly basis.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ledgerId": { "type": "string" },
+        "ledgerName": { "type": "string" },
+        "kind": { "type": "string", "enum": ["debit", "credit"] },
+        "amount": { "type": "string" },
+        "narration": { "type": "string" },
+        "invPrefix": { "type": "string" },
+        "remark": { "type": "string" },
+        "bankCode": { "type": "string" },
+        "branchDetail": { "type": "string" },
+        "expenseCategory": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
+        "startDate": { "type": "string" },
+        "nextRunDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "lastGeneratedDate": { "type": "string" },
+        "generatedCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ledgerId",
+        "ledgerName",
+        "kind",
+        "amount",
+        "narration",
+        "invPrefix",
+        "remark",
+        "bankCode",
+        "branchDetail",
+        "expenseCategory",
+        "frequency",
+        "startDate",
+        "nextRunDate",
+        "endDate",
+        "lastGeneratedDate",
+        "generatedCount",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MasterAdminConfig": {
+      "title": "MasterAdminConfig",
+      "description": "Singleton bootstrap record tracking the primary Master Admin who oversees all users and businesses.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "displayName": { "type": "string" },
+        "claimedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerEmail", "displayName", "claimedAt", "updatedAt"]
+    },
+    "MasterAdminUser": {
+      "title": "MasterAdminUser",
+      "description": "Authorized Master Admin user document granting platform-wide read oversight across users and companies.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["master_admin"] },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "grantedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active business preference."
+    },
+    "/users/{userId}/memberships/{businessId}": {
+      "schema": { "$ref": "#/entities/UserMembership" },
+      "description": "Per-user list of joined/owned business workspaces."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/BusinessWorkspace" },
+      "description": "Multi-user business workspace document."
+    },
+    "/businesses/{businessId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/BusinessMember" },
+      "description": "Authoritative RBAC membership list for a business."
+    },
+    "/businesses/{businessId}/ledgers/{ledgerId}": {
+      "schema": { "$ref": "#/entities/LedgerDoc" },
+      "description": "Party ledger accounts belonging to a business workspace."
+    },
+    "/businesses/{businessId}/ledgers/{ledgerId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntryDoc" },
+      "description": "Transaction entries belonging to a specific party ledger."
+    },
+    "/businesses/{businessId}/savedStatements/{statementId}": {
+      "schema": { "$ref": "#/entities/SavedStatementDoc" },
+      "description": "Saved statement snapshots for a business workspace."
+    },
+    "/businesses/{businessId}/savedStatements/{statementId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntryDoc" },
+      "description": "Frozen transaction rows belonging to a saved statement snapshot."
+    },
+    "/businesses/{businessId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceDoc" },
+      "description": "Invoices belonging to a business workspace."
+    },
+    "/businesses/{businessId}/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/QuotationDoc" },
+      "description": "Quotations belonging to a business workspace."
+    },
+    "/businesses/{businessId}/purchaseOrders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrderDoc" },
+      "description": "Purchase orders belonging to a business workspace."
+    },
+    "/businesses/{businessId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseDoc" },
+      "description": "Categorized expenses belonging to a business workspace."
+    },
+    "/businesses/{businessId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Inventory items belonging to a business workspace."
+    },
+    "/businesses/{businessId}/financeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/FinanceSettingsDoc" },
+      "description": "Currency and tax configuration for a business workspace."
+    },
+    "/businesses/{businessId}/recurringRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/RecurringRuleDoc" },
+      "description": "Recurring transaction schedules that auto-duplicate entries into party ledgers."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/BusinessInvite" },
+      "description": "Pending and processed invitations for team members to join a business."
+    },
+    "/systemConfig/{configId}": {
+      "schema": { "$ref": "#/entities/MasterAdminConfig" },
+      "description": "Platform-level singleton configuration documents including masterAdmin bootstrap state."
+    },
+    "/masterAdmins/{adminUid}": {
+      "schema": { "$ref": "#/entities/MasterAdminUser" },
+      "description": "Users granted Master Admin oversight across all users, companies, ledgers, and invoices."
+    }
+  }
+}
